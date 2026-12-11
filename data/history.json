@@ -718,5 +718,15 @@
    "Data Engineer": 176,
    "ML Engineer": 238
   }
+ },
+ {
+  "date": "2026-12-11",
+  "live_ads": 895,
+  "by_role": {
+   "Data Scientist": 250,
+   "Data Analyst": 234,
+   "Data Engineer": 177,
+   "ML Engineer": 234
+  }
  }
 ]
