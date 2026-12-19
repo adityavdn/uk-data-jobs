@@ -7,6 +7,7 @@ import json
 import os
 import re
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -37,8 +38,21 @@ def fetch_page(role_query, page):
         "what_phrase": role_query, "results_per_page": 50, "sort_by": "date",
         "max_days_old": 30, "content-type": "application/json"})
     url = f"https://api.adzuna.com/v1/api/jobs/gb/search/{page}?{params}"
-    with urllib.request.urlopen(url, timeout=30) as r:
-        return json.load(r)["results"]
+    return get_json(url)["results"]
+
+
+def get_json(url, tries=5, wait=15):
+    """GET JSON, retrying rate limits, server errors and network drops (waits 15, 30, 60, 120 s)."""
+    for attempt in range(tries):
+        try:
+            with urllib.request.urlopen(url, timeout=30) as r:
+                return json.load(r)
+        except (urllib.error.URLError, TimeoutError) as e:
+            code = getattr(e, "code", None)          # None = no HTTP response at all
+            if attempt == tries - 1 or (code and code != 429 and code < 500):
+                raise
+            print(f"Adzuna error ({code or e}), retrying")
+            time.sleep(wait * 2 ** attempt)
 
 
 def clean(ad, role):
